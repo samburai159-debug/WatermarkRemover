@@ -14,20 +14,19 @@
   <div class="head-row">
     <h1>LogoClean AI <span class="tag">AI</span></h1>
     <div class="lang" role="group" aria-label="Language">
-      <button type="button" class="lang-btn active" data-lang="en">EN</button>
+      <button type="button" class="lang-btn active" data-lang="en">VN</button>
       <button type="button" class="lang-btn" data-lang="id">ID</button>
     </div>
   </div>
   <p class="lede" data-i18n="lede.html">
-    Remove watermarks from <strong>images</strong> and <strong>video</strong> right in your
-    browser. Nothing is uploaded — everything runs on your own device.
+    Xóa logo khỏi <strong>ảnh</strong> và <strong>video</strong> ngay trong trình duyệt. Ảnh và video không được tải lên máy chủ — mọi thao tác đều thực hiện trên thiết bị của bạn.
   </p>
 </header>
 
 <nav class="tabs" role="tablist">
   <button type="button" class="tab active" data-mode="image" role="tab" data-i18n="tab.image">Image</button>
-  <button type="button" class="tab" data-mode="video" role="tab" data-i18n="tab.video">Video</button>
-</nav>
+  <button type="button" class="tab active" data-mode="image" role="tab" data-i18n="tab.image">Xóa logo ảnh</button>
+<button type="button" class="tab" data-mode="video" role="tab" data-i18n="tab.video">Xóa logo video</button>
 
 <main>
   <section id="stage" class="panel">
@@ -35,10 +34,9 @@
       <input type="file" id="file" accept="image/*,video/*" hidden>
       <div class="drop-inner">
         <div class="drop-icon" id="dropIcon">🖼️</div>
-        <p><button type="button" id="pick" class="primary">Choose image</button></p>
+        <p><button type="button" id="pick" class="primary">Tải ảnh lên</button></p>
         <p class="muted" data-i18n="drop.hint">or drag one here · paste with Ctrl+V · images and video both work</p>
-        <p><button type="button" id="demo" class="link" data-i18n="drop.demo">Try the example →</button></p>
-      </div>
+        <p><button type="button" id="demo" class="link" data-i18n="drop.demo">Thử ảnh mẫu →</button></p>
     </div>
 
     <div id="editor" hidden>
@@ -46,104 +44,67 @@
         <canvas id="base"></canvas>
         <canvas id="overlay"></canvas>
       </div>
-      <p class="hint" id="hint">Paint over the watermark. Anything covered in red gets replaced.</p>
+      <p class="hint" id="hint">Tô lên vùng logo cần xóa. Phần được tô màu đỏ sẽ được AI xử lý và thay thế.</p>
       <video id="result" controls hidden playsinline></video>
     </div>
   </section>
 
   <aside class="panel controls">
     <label class="field">
-      <span><span data-i18n="field.brush">Brush size</span> <b id="brushVal">36</b> px</span>
+      <span data-i18n="field.brush">Kích thước cọ</span>
       <input type="range" id="brush" min="6" max="140" value="36">
     </label>
 
     <label class="field">
-      <span><span data-i18n="field.grow">Grow mask</span> <b id="growVal">3</b> px</span>
+      <span data-i18n="field.grow">Mở rộng vùng xóa</span>
       <input type="range" id="grow" min="0" max="20" value="3">
-      <small class="muted" data-i18n="field.growNote">Smaller is better — the bigger the hole, the more has to be guessed.</small>
+      <small class="muted" data-i18n="field.growNote">Nên chọn mức nhỏ — vùng xóa càng lớn thì AI càng phải đoán nhiều phần nền.</small>
     </label>
 
     <label class="field" id="crfField" hidden>
-      <span><span data-i18n="field.quality">Encode quality</span> <b id="crfVal">20</b></span>
+      <span data-i18n="field.quality">Chất lượng xuất video</span>
       <input type="range" id="crf" min="14" max="30" value="20">
-      <small class="muted" data-i18n="field.qualityNote">Lower is better quality but a larger file.</small>
+      <small class="muted" data-i18n="field.qualityNote">Giá trị thấp cho chất lượng tốt hơn nhưng dung lượng file lớn hơn.</small>
     </label>
 
     <div class="corners" id="corners" hidden>
-      <span class="corners-label" data-i18n="corners.label">Mark a corner</span>
+      <span class="corners-label" data-i18n="corners.label">Chọn vị trí logo</span>
       <div class="corners-grid">
         <button type="button" data-corner="tl" title="Top left">◜</button>
         <button type="button" data-corner="tr" title="Top right">◝</button>
         <button type="button" data-corner="bl" title="Bottom left">◟</button>
         <button type="button" data-corner="br" title="Bottom right">◞</button>
       </div>
-      <small class="muted" data-i18n="corners.note">Veo and Gemini put their mark in the bottom-right corner.</small>
+      <small class="muted" data-i18n="corners.note">Logo Veo và Gemini thường nằm ở góc dưới bên phải.</small>
     </div>
 
     <div class="row">
-      <button type="button" id="undo" data-i18n="btn.undo" disabled>Undo</button>
-      <button type="button" id="clear" data-i18n="btn.clear" disabled>Clear strokes</button>
+      <button type="button" id="undo" data-i18n="btn.undo" disabled>Hoàn tác</button>
+      <button type="button" id="clear" data-i18n="btn.clear" disabled>Xóa nét tô</button>
     </div>
 
-    <button type="button" id="run" class="primary block" data-i18n="btn.run" disabled>Remove watermark</button>
-    <p class="why" id="whyDisabled" data-i18n="why.paintFirst">Paint over the watermark first — the button turns on once something is marked.</p>
+    <button type="button" id="run" class="primary block" data-i18n="btn.run" disabled>Xóa logo bằng AI</button>
+    <p class="why" id="whyDisabled" data-i18n="why.paintFirst">Tô lên vùng logo trước — nút xóa sẽ được bật khi bạn đánh dấu vùng cần xử lý.</p>
 
     <div id="status" class="status" hidden>
       <div class="bar"><i id="barFill"></i></div>
       <span id="statusText"></span>
     </div>
 
-    <button type="button" id="download" class="block" data-i18n="btn.download" disabled>Download result</button>
-    <button type="button" id="reset" class="link" data-i18n="btn.reset" hidden>Start with another file</button>
+    <button type="button" id="download" class="block" data-i18n="btn.download" disabled>Tải kết quả</button>
+    <button type="button" id="reset" class="link" data-i18n="btn.reset" hidden>Bắt đầu với file khác</button>
 
-    <p class="note" id="engineNote" data-i18n="note.engines">Image: MI-GAN (30 MB). Video: ffmpeg (32 MB). Downloaded once, then cached by your browser.</p>
+    <p class="note" id="engineNote" data-i18n="note.engines">Ảnh: MI-GAN (30 MB). Video: FFmpeg (32 MB). Chỉ tải một lần, sau đó được lưu trong trình duyệt.</p>
   </aside>
 </main>
 
 <section class="panel prose">
-  <h2 data-i18n="h.how">How it works</h2>
-  <p data-i18n="p.how">
-    A watermark cannot be "undone" unless the exact logo is already known. What can be
-    done is to remove the area you mark and fill it back in from the pixels around it.
-  </p>
-  <ul>
-    <li data-i18n="li.image.html">
-      <strong>Images</strong> — <em>inpainting</em> with the <strong>MI-GAN</strong> model
-      through <code>onnxruntime-web</code>. Around 1.6 seconds per image.
-    </li>
-    <li data-i18n="li.video.html">
-      <strong>Video</strong> — ffmpeg's own <strong><code>delogo</code></strong> filter,
-      running as WebAssembly. Every frame is interpolated from the edges of the box you
-      mark. The original audio is copied across untouched, never re-encoded.
-    </li>
-  </ul>
-  <p data-i18n="p.veo.html">
-    For a small semi-transparent watermark that stays in one place — exactly like the
-    Veo/Gemini mark — <code>delogo</code> is enough and very fast. When there is texture
-    or detail behind the watermark, use the desktop version with the <code>migan</code>
-    engine: the difference is clearly visible.
-  </p>
-
-  <h2 data-i18n="h.limits">Limits</h2>
-  <ul>
-    <li data-i18n="li.limit.threads.html">Video is processed on a single thread. GitHub Pages cannot send the <code>COOP/COEP</code> headers that multi-threaded ffmpeg needs, so long clips take a while. Use the desktop version for those.</li>
-    <li data-i18n="li.limit.moving.html">A watermark that <strong>changes position</strong> is only handled by the desktop version, which tracks it frame by frame.</li>
-    <li data-i18n="li.limit.synthid.html">Only the <strong>visible</strong> watermark is removed. Invisible ones such as SynthID are untouched.</li>
-  </ul>
-
-  <h2 data-i18n="h.desktop">Desktop version</h2>
-  <p data-i18n="p.desktop.html">
-    Faster and more capable: the <strong>LaMa</strong> engine for the highest quality,
-    <strong>MI-GAN on the GPU</strong> for video (a 10-second clip finishes in 29 seconds),
-    and tracking for moving watermarks. It lives at
-    <a href="https://github.com/Skyrooth/WatermarkRemover">github.com/Skyrooth/WatermarkRemover</a>.
-  </p>
-
-  <p class="muted"><small data-i18n="p.legal">Use this on content you own or have permission to edit.</small></p>
+  
+</small></p>
 </section>
 
 <footer>
-  <p data-i18n="footer.html">MIT · <a href="https://github.com/Skyrooth/WatermarkRemover">Source code</a></p>
+ 
 </footer>
 
 <script src="i18n.js?v=11"></script>
